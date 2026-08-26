@@ -76,9 +76,116 @@ string pieceToName(Piece piece) {
 }
 
 
+
+
+class Board {
+
+public:
+
+    Piece board[8][8];
+
+
+    // Constructor
+    Board() {
+        initializeBoard();
+    }
+
+
+
+
+    void initializeBoard() {
+
+        // First make every square EMPTY
+
+        for (int row = 0; row < 8; row++) {
+
+            for (int col = 0; col < 8; col++) {
+
+                board[row][col] = EMPTY;
+            }
+        }
+
+
+
+
+        board[0][0] = BLACK_ROOK;
+        board[0][1] = BLACK_KNIGHT;
+        board[0][2] = BLACK_BISHOP;
+        board[0][3] = BLACK_QUEEN;
+        board[0][4] = BLACK_KING;
+        board[0][5] = BLACK_BISHOP;
+        board[0][6] = BLACK_KNIGHT;
+        board[0][7] = BLACK_ROOK;
+
+
+        // Black Pawns
+
+        for (int col = 0; col < 8; col++) {
+
+            board[1][col] = BLACK_PAWN;
+        }
+
+
+
+
+        for (int col = 0; col < 8; col++) {
+
+            board[6][col] = WHITE_PAWN;
+        }
+
+
+   
+
+        board[7][0] = WHITE_ROOK;
+        board[7][1] = WHITE_KNIGHT;
+        board[7][2] = WHITE_BISHOP;
+        board[7][3] = WHITE_QUEEN;
+        board[7][4] = WHITE_KING;
+        board[7][5] = WHITE_BISHOP;
+        board[7][6] = WHITE_KNIGHT;
+        board[7][7] = WHITE_ROOK;
+    }
+
+
+    // PRINT BOARD 
+
+    void printBoard() {
+
+        cout << endl;
+
+        for (int row = 0; row < 8; row++) {
+
+            cout << 8 - row << "  ";
+
+            for (int col = 0; col < 8; col++) {
+
+                cout << left << setw(15)
+                     << pieceToName(board[row][col]);
+            }
+
+            cout << endl << endl;
+        }
+
+
+        cout << "   ";
+
+        for (char col = 'a'; col <= 'h'; col++) {
+
+            cout << left << setw(15) << col;
+        }
+
+        cout << endl;
+    }
+};
+
+
+
+
 int main() {
 
+    Board chessBoard;
 
+    chessBoard.printBoard();
 
     return 0;
 }
