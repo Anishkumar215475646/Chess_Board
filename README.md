@@ -1,1 +1,1 @@
-# Board_representation_in_C-
+# Board_representation_in_C++
