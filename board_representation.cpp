@@ -180,7 +180,7 @@ public:
 
 
 
-
+#ifndef MOVE_LOGIC
 int main() {
 
     Board chessBoard;
@@ -189,3 +189,4 @@ int main() {
 
     return 0;
 }
+#endif
