@@ -1,7 +1,3 @@
-#define MOVE_LOGIC
-
-#include "board_representation.cpp"
-
 #include <iostream>
 #include <string>
 
@@ -82,29 +78,4 @@ bool movePawn(Board& board, string move) {
     }
 
     return false;
-}
-
-int main() {
-
-    Board chessBoard;
-    chessBoard.printBoard();
-
-    string move;
-
-    while (true) {
-        cout << "\nEnter move (example e2e4) or quit: ";
-        cin >> move;
-
-        if (move == "quit")
-            break;
-
-        if (movePawn(chessBoard, move)) {
-
-            chessBoard.printBoard();
-        } else {
-            cout << "Invalid pawn move!" << endl;
-        }
-    }
-
-    return 0;
 }

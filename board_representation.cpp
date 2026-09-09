@@ -178,15 +178,31 @@ public:
     }
 };
 
+// File Lists
+#include "pawn_movement.cpp"
 
-
-#ifndef MOVE_LOGIC
-int main() {
-
+int main(){
     Board chessBoard;
-
     chessBoard.printBoard();
 
+    string move;
+
+    while(true){
+
+        cout<<"\nEnter move or quit: ";
+        cin>>move;
+
+        if(move=="quit"){
+            break;
+        }
+
+        if(movePawn(chessBoard,move)){
+            chessBoard.printBoard();
+        }
+
+        else{
+            cout<<"Invalid Move"<<endl;
+        }
+    }
     return 0;
 }
-#endif
