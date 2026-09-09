@@ -180,6 +180,7 @@ public:
 
 // File Lists
 #include "pawn_movement.cpp"
+#include "king_movement.cpp"
 
 int main(){
     Board chessBoard;
@@ -197,6 +198,10 @@ int main(){
         }
 
         if(movePawn(chessBoard,move)){
+            chessBoard.printBoard();
+        }
+
+        else if(moveKing(chessBoard,move)){
             chessBoard.printBoard();
         }
 
