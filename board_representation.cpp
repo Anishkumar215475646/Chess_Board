@@ -183,6 +183,7 @@ public:
 #include "king_movement.cpp"
 #include "rook_movement.cpp"
 #include "knight_movement.cpp"
+#include "queen_movement.cpp"
 
 int main(){
     Board chessBoard;
@@ -212,6 +213,10 @@ int main(){
         }
 
         else if(moveKnight(chessBoard,move)){
+            chessBoard.printBoard();
+        }
+
+        else if(moveQueen(chessBoard,move)){
             chessBoard.printBoard();
         }
 
