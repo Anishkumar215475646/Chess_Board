@@ -184,6 +184,7 @@ public:
 #include "rook_movement.cpp"
 #include "knight_movement.cpp"
 #include "queen_movement.cpp"
+#include "bishop_movement.cpp"
 
 int main(){
     Board chessBoard;
@@ -217,6 +218,9 @@ int main(){
         }
 
         else if(moveQueen(chessBoard,move)){
+            chessBoard.printBoard();
+        }
+        else if(moveBishop(chessBoard,move)){
             chessBoard.printBoard();
         }
 
