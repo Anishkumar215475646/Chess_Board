@@ -187,45 +187,95 @@ public:
 #include "bishop_movement.cpp"
 
 int main(){
+
     Board chessBoard;
     chessBoard.printBoard();
 
     string move;
 
+    bool whiteTurn = true;
     while(true){
+        cout << "\nEnter move or quit: ";
+        cin >> move;
 
-        cout<<"\nEnter move or quit: ";
-        cin>>move;
-
-        if(move=="quit"){
+        if(move == "quit"){
             break;
         }
-
-        if(movePawn(chessBoard,move)){
-            chessBoard.printBoard();
+         if(move.length() != 4){
+            cout << "Invalid Move" << endl;
+            continue;
         }
-
-        else if(moveKing(chessBoard,move)){
-            chessBoard.printBoard();
+        int fromCol = move[0] - 'a';
+        int fromRow = '8' - move[1];
+        if(fromRow < 0 || fromRow >= 8 ||
+           fromCol < 0 || fromCol >= 8){
+            cout << "Invalid Move" << endl;
+            continue;
         }
-
-        else if(moveRook(chessBoard,move)){
-            chessBoard.printBoard();
+        Piece piece = chessBoard.board[fromRow][fromCol];
+        if(piece == EMPTY){
+            cout << "Invalid Move" << endl;
+            continue;
         }
+        if(whiteTurn){
 
-        else if(moveKnight(chessBoard,move)){
-            chessBoard.printBoard();
-        }
+            if(piece != WHITE_PAWN &&
+               piece != WHITE_KNIGHT &&
+               piece != WHITE_BISHOP &&
+               piece != WHITE_ROOK &&
+               piece != WHITE_QUEEN &&
+               piece != WHITE_KING){
 
-        else if(moveQueen(chessBoard,move)){
-            chessBoard.printBoard();
-        }
-        else if(moveBishop(chessBoard,move)){
-            chessBoard.printBoard();
-        }
+                cout << "Invalid Move-White turn" << endl;
+                continue;
+            }
 
+        }
         else{
-            cout<<"Invalid Move"<<endl;
+
+            if(piece != BLACK_PAWN &&
+               piece != BLACK_KNIGHT &&
+               piece != BLACK_BISHOP &&
+               piece != BLACK_ROOK &&
+               piece != BLACK_QUEEN &&
+               piece != BLACK_KING){
+
+                cout << "Invalid Move- Black turn" << endl;
+                continue;
+            }
+        }
+        bool validMove = false;
+
+        if(movePawn(chessBoard, move)){
+            validMove = true;
+        }
+
+        else if(moveKing(chessBoard, move)){
+            validMove = true;
+        }
+
+        else if(moveRook(chessBoard, move)){
+            validMove = true;
+        }
+
+        else if(moveKnight(chessBoard, move)){
+            validMove = true;
+        }
+
+        else if(moveQueen(chessBoard, move)){
+            validMove = true;
+        }
+
+        else if(moveBishop(chessBoard, move)){
+            validMove = true;
+        }
+
+        if(validMove){
+            chessBoard.printBoard();
+            whiteTurn = !whiteTurn;
+        }
+        else{
+            cout << "Invalid Move" << endl;
         }
     }
     return 0;
