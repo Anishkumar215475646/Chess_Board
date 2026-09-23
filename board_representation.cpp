@@ -22,91 +22,43 @@ enum Piece {
     BLACK_KING
 };
 
-
-
-
 string pieceToName(Piece piece) {
-
     switch (piece) {
-
-        case EMPTY:
-            return "Empty";
-
+        case EMPTY: return "Empty";
         // White Pieces
-        case WHITE_PAWN:
-            return "WhitePawn";
-
-        case WHITE_KNIGHT:
-            return "WhiteKnight";
-
-        case WHITE_BISHOP:
-            return "WhiteBishop";
-
-        case WHITE_ROOK:
-            return "WhiteRook";
-
-        case WHITE_QUEEN:
-            return "WhiteQueen";
-
-        case WHITE_KING:
-            return "WhiteKing";
-
-
+        case WHITE_PAWN: return "WhitePawn";
+        case WHITE_KNIGHT: return "WhiteKnight";
+        case WHITE_BISHOP: return "WhiteBishop";
+        case WHITE_ROOK: return "WhiteRook";
+        case WHITE_QUEEN: return "WhiteQueen";
+        case WHITE_KING: return "WhiteKing";
         // Black Pieces
-        case BLACK_PAWN:
-            return "BlackPawn";
-
-        case BLACK_KNIGHT:
-            return "BlackKnight";
-
-        case BLACK_BISHOP:
-            return "BlackBishop";
-
-        case BLACK_ROOK:
-            return "BlackRook";
-
-        case BLACK_QUEEN:
-            return "BlackQueen";
-
-        case BLACK_KING:
-            return "BlackKing";
+        case BLACK_PAWN: return "BlackPawn";
+        case BLACK_KNIGHT: return "BlackKnight";
+        case BLACK_BISHOP: return "BlackBishop";
+        case BLACK_ROOK: return "BlackRook";
+        case BLACK_QUEEN: return "BlackQueen";
+        case BLACK_KING: return "BlackKing";
     }
-
     return "Unknown";
 }
 
-
-
-
 class Board {
-
 public:
-
     Piece board[8][8];
-
 
     // Constructor
     Board() {
         initializeBoard();
     }
 
-
-
-
     void initializeBoard() {
-
         // First make every square EMPTY
-
         for (int row = 0; row < 8; row++) {
-
             for (int col = 0; col < 8; col++) {
-
                 board[row][col] = EMPTY;
             }
         }
-
-
-
 
         board[0][0] = BLACK_ROOK;
         board[0][1] = BLACK_KNIGHT;
@@ -117,24 +69,14 @@ public:
         board[0][6] = BLACK_KNIGHT;
         board[0][7] = BLACK_ROOK;
 
-
         // Black Pawns
-
         for (int col = 0; col < 8; col++) {
-
             board[1][col] = BLACK_PAWN;
         }
 
-
-
-
         for (int col = 0; col < 8; col++) {
-
             board[6][col] = WHITE_PAWN;
         }
-
-
-   
 
         board[7][0] = WHITE_ROOK;
         board[7][1] = WHITE_KNIGHT;
@@ -146,35 +88,114 @@ public:
         board[7][7] = WHITE_ROOK;
     }
 
-
     // PRINT BOARD 
-
     void printBoard() {
-
         cout << endl;
-
         for (int row = 0; row < 8; row++) {
-
             cout << 8 - row << "  ";
-
             for (int col = 0; col < 8; col++) {
-
                 cout << left << setw(15)
                      << pieceToName(board[row][col]);
             }
-
             cout << endl << endl;
         }
-
-
         cout << "   ";
-
         for (char col = 'a'; col <= 'h'; col++) {
-
             cout << left << setw(15) << col;
         }
-
         cout << endl;
+    }
+    // CHECK DETECTION LOGIC 
+    bool isKingInCheck(bool forWhite) {
+        int kingRow = -1, kingCol = -1;
+        Piece targetKing = forWhite ? WHITE_KING : BLACK_KING;
+
+        for (int r = 0; r < 8; r++) {
+            for (int c = 0; c < 8; c++) {
+                if (board[r][c] == targetKing) {
+                    kingRow = r;
+                    kingCol = c;
+                    break;
+                }
+            }
+            if (kingRow != -1) break;
+        }
+
+        return isSquareAttacked(kingRow, kingCol, !forWhite); 
+    }
+
+    bool isSquareAttacked(int row, int col, bool byWhite) {
+        int knightRow[] = {-2, -2, -1, -1, 1, 1, 2, 2};
+        int knightCol[] = {-1, 1, -2, 2, -2, 2, -1, 1};
+        for (int i = 0; i < 8; i++) {
+            int r = row + knightRow[i];
+            int c = col + knightCol[i];
+            if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+                Piece p = board[r][c];
+                if (byWhite && p == WHITE_KNIGHT) return true;
+                if (!byWhite && p == BLACK_KNIGHT) return true;
+            }
+        }
+
+        if (byWhite) {
+            if (row + 1 < 8) {
+                if (col - 1 >= 0 && board[row + 1][col - 1] == WHITE_PAWN) return true;
+                if (col + 1 < 8 && board[row + 1][col + 1] == WHITE_PAWN) return true;
+            }
+        } else {
+            if (row - 1 >= 0) {
+                if (col - 1 >= 0 && board[row - 1][col - 1] == BLACK_PAWN) return true;
+                if (col + 1 < 8 && board[row - 1][col + 1] == BLACK_PAWN) return true;
+            }
+        }
+
+        int kRow[] = {-1, -1, -1, 0, 0, 1, 1, 1};
+        int kCol[] = {-1, 0, 1, -1, 1, -1, 0, 1};
+        for(int i = 0; i < 8; i++) {
+            int r = row + kRow[i];
+            int c = col + kCol[i];
+            if (r >= 0 && r < 8 && c >= 0 && c < 8) {
+                Piece p = board[r][c];
+                if (byWhite && p == WHITE_KING) return true;
+                if (!byWhite && p == BLACK_KING) return true;
+            }
+        }
+
+        int straightRow[] = {-1, 1, 0, 0};
+        int straightCol[] = {0, 0, -1, 1};
+        for(int i = 0; i < 4; i++) {
+            int r = row + straightRow[i];
+            int c = col + straightCol[i];
+            while(r >= 0 && r < 8 && c >= 0 && c < 8) {
+                Piece p = board[r][c];
+                if(p != EMPTY) {
+                    if (byWhite && (p == WHITE_ROOK || p == WHITE_QUEEN)) return true;
+                    if (!byWhite && (p == BLACK_ROOK || p == BLACK_QUEEN)) return true;
+                    break;
+                }
+                r += straightRow[i];
+                c += straightCol[i];
+            }
+        }
+
+        int diagRow[] = {-1, -1, 1, 1};
+        int diagCol[] = {-1, 1, -1, 1};
+        for(int i = 0; i < 4; i++) {
+            int r = row + diagRow[i];
+            int c = col + diagCol[i];
+            while(r >= 0 && r < 8 && c >= 0 && c < 8) {
+                Piece p = board[r][c];
+                if(p != EMPTY) {
+                    if (byWhite && (p == WHITE_BISHOP || p == WHITE_QUEEN)) return true;
+                    if (!byWhite && (p == BLACK_BISHOP || p == BLACK_QUEEN)) return true;
+                    break; 
+                }
+                r += diagRow[i];
+                c += diagCol[i];
+            }
+        }
+
+        return false;
     }
 };
 
@@ -201,7 +222,7 @@ int main(){
         if(move == "quit"){
             break;
         }
-         if(move.length() != 4){
+        if(move.length() != 4){
             cout << "Invalid Move" << endl;
             continue;
         }
@@ -212,67 +233,70 @@ int main(){
             cout << "Invalid Move" << endl;
             continue;
         }
+
+
         Piece piece = chessBoard.board[fromRow][fromCol];
         if(piece == EMPTY){
             cout << "Invalid Move" << endl;
             continue;
         }
+        
         if(whiteTurn){
-
             if(piece != WHITE_PAWN &&
                piece != WHITE_KNIGHT &&
                piece != WHITE_BISHOP &&
                piece != WHITE_ROOK &&
                piece != WHITE_QUEEN &&
                piece != WHITE_KING){
-
                 cout << "Invalid Move-White turn" << endl;
                 continue;
             }
-
         }
         else{
-
             if(piece != BLACK_PAWN &&
                piece != BLACK_KNIGHT &&
                piece != BLACK_BISHOP &&
                piece != BLACK_ROOK &&
                piece != BLACK_QUEEN &&
                piece != BLACK_KING){
-
                 cout << "Invalid Move- Black turn" << endl;
                 continue;
             }
         }
+
+        // BACKUP BOARD 
+        Board backupBoard = chessBoard;
+
         bool validMove = false;
 
         if(movePawn(chessBoard, move)){
             validMove = true;
         }
-
         else if(moveKing(chessBoard, move)){
             validMove = true;
         }
-
         else if(moveRook(chessBoard, move)){
             validMove = true;
         }
-
         else if(moveKnight(chessBoard, move)){
             validMove = true;
         }
-
         else if(moveQueen(chessBoard, move)){
             validMove = true;
         }
-
         else if(moveBishop(chessBoard, move)){
             validMove = true;
         }
 
         if(validMove){
-            chessBoard.printBoard();
-            whiteTurn = !whiteTurn;
+            if (chessBoard.isKingInCheck(whiteTurn)) {
+                cout << "Invalid Move-King is in Check" << endl;
+                chessBoard = backupBoard; 
+            } 
+            else {
+                chessBoard.printBoard();
+                whiteTurn = !whiteTurn;
+            }
         }
         else{
             cout << "Invalid Move" << endl;
