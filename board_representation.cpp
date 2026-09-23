@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <iomanip>
+#include <vector>
 
 using namespace std;
 
@@ -206,6 +207,7 @@ public:
 #include "knight_movement.cpp"
 #include "queen_movement.cpp"
 #include "bishop_movement.cpp"
+#include "move_generation.cpp"
 
 int main(){
 
@@ -216,6 +218,18 @@ int main(){
 
     bool whiteTurn = true;
     while(true){
+
+        vector<string> allMoves = generateAllLegalMoves(chessBoard, whiteTurn);
+        
+        if (allMoves.size() == 0) {
+            if (chessBoard.isKingInCheck(whiteTurn)) {
+                cout << "\nCHECKMATE! " << (!whiteTurn ? "White" : "Black") << " wins!" << endl;
+            } else {
+                cout << "\nSTALEMATE! Game is a Draw." << endl;
+            }
+            break; 
+        }
+
         cout << "\nEnter move or quit: ";
         cin >> move;
 
