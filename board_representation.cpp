@@ -88,6 +88,52 @@ public:
         board[7][6] = WHITE_KNIGHT;
         board[7][7] = WHITE_ROOK;
     }
+    // Fen system
+ 
+    string generateFEN(bool whiteTurn, string castlingRights = "-", string enPassant = "-", int halfMove = 0, int fullMove = 1) {
+        string fen = "";
+        for (int row = 0; row < 8; row++) {
+            int emptyCount = 0;
+     for (int col = 0; col < 8; col++) {
+         Piece p = board[row][col];
+         if (p == EMPTY) {
+             emptyCount++;
+         } else {
+             if (emptyCount > 0) {
+                 fen += to_string(emptyCount);
+                 emptyCount = 0;
+             }
+                    switch(p) {
+                        case WHITE_PAWN: fen += 'P'; break;
+                        case WHITE_KNIGHT: fen += 'N'; break;
+                        case WHITE_BISHOP: fen += 'B'; break;
+                        case WHITE_ROOK: fen += 'R'; break;
+                        case WHITE_QUEEN: fen += 'Q'; break;
+                        case WHITE_KING: fen += 'K'; break;
+                        case BLACK_PAWN: fen += 'p'; break;
+                        case BLACK_KNIGHT: fen += 'n'; break;
+                        case BLACK_BISHOP: fen += 'b'; break;
+                        case BLACK_ROOK: fen += 'r'; break;
+                        case BLACK_QUEEN: fen += 'q'; break;
+                        case BLACK_KING: fen += 'k'; break;
+                        default: break;
+                    }
+                }
+            }
+            if (emptyCount > 0) {
+                fen += to_string(emptyCount);
+            }
+            if (row < 7) fen += "/";
+        }
+
+
+     fen += (whiteTurn ? " w " : " b ");
+     fen += castlingRights + " ";
+     fen += enPassant + " ";
+     fen += to_string(halfMove) + " " + to_string(fullMove);
+
+    return fen;
+    }
 
     // PRINT BOARD 
     void printBoard() {
@@ -310,6 +356,10 @@ int main(){
             else {
                 chessBoard.printBoard();
                 whiteTurn = !whiteTurn;
+                // Fen printing is here 
+
+                string currentFEN = chessBoard.generateFEN(whiteTurn);
+                cout << "FEN string : " << currentFEN << endl;
             }
         }
         else{
