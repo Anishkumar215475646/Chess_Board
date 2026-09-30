@@ -254,6 +254,7 @@ public:
 #include "queen_movement.cpp"
 #include "bishop_movement.cpp"
 #include "move_generation.cpp"
+#include "perft.cpp"
 
 int main(){
 
@@ -263,6 +264,7 @@ int main(){
     string move;
 
     bool whiteTurn = true;
+
     while(true){
 
         vector<string> allMoves = generateAllLegalMoves(chessBoard, whiteTurn);
@@ -276,12 +278,21 @@ int main(){
             break; 
         }
 
-        cout << "\nEnter move or quit: ";
+        cout << "\nEnter move or quit or perft: ";
         cin >> move;
 
         if(move == "quit"){
             break;
         }
+        
+        if (move=="perft"){
+            int depth;
+            cout<<"Enter Perft depth like 1-2-3-4 : "<<endl;
+            cin>>depth;
+            perftDivide(chessBoard, depth, whiteTurn);
+            continue;
+        }
+
         if(move.length() != 4){
             cout << "Invalid Move" << endl;
             continue;
@@ -358,8 +369,8 @@ int main(){
                 whiteTurn = !whiteTurn;
                 // Fen printing is here 
 
-                string currentFEN = chessBoard.generateFEN(whiteTurn);
-                cout << "FEN string : " << currentFEN << endl;
+              //  string currentFEN = chessBoard.generateFEN(whiteTurn);
+              //  cout << "FEN string : " << currentFEN << endl;
             }
         }
         else{
