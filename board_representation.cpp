@@ -1,6 +1,6 @@
+#include <iomanip>
 #include <iostream>
 #include <string>
-#include <iomanip>
 #include <vector>
 
 using namespace std;
@@ -25,33 +25,44 @@ enum Piece {
 
 string pieceToName(Piece piece) {
     switch (piece) {
-        case EMPTY: return "Empty";
+        case EMPTY:
+            return "Empty";
         // White Pieces
-        case WHITE_PAWN: return "WhitePawn";
-        case WHITE_KNIGHT: return "WhiteKnight";
-        case WHITE_BISHOP: return "WhiteBishop";
-        case WHITE_ROOK: return "WhiteRook";
-        case WHITE_QUEEN: return "WhiteQueen";
-        case WHITE_KING: return "WhiteKing";
+        case WHITE_PAWN:
+            return "WhitePawn";
+        case WHITE_KNIGHT:
+            return "WhiteKnight";
+        case WHITE_BISHOP:
+            return "WhiteBishop";
+        case WHITE_ROOK:
+            return "WhiteRook";
+        case WHITE_QUEEN:
+            return "WhiteQueen";
+        case WHITE_KING:
+            return "WhiteKing";
         // Black Pieces
-        case BLACK_PAWN: return "BlackPawn";
-        case BLACK_KNIGHT: return "BlackKnight";
-        case BLACK_BISHOP: return "BlackBishop";
-        case BLACK_ROOK: return "BlackRook";
-        case BLACK_QUEEN: return "BlackQueen";
-        case BLACK_KING: return "BlackKing";
+        case BLACK_PAWN:
+            return "BlackPawn";
+        case BLACK_KNIGHT:
+            return "BlackKnight";
+        case BLACK_BISHOP:
+            return "BlackBishop";
+        case BLACK_ROOK:
+            return "BlackRook";
+        case BLACK_QUEEN:
+            return "BlackQueen";
+        case BLACK_KING:
+            return "BlackKing";
     }
     return "Unknown";
 }
 
 class Board {
-public:
+   public:
     Piece board[8][8];
 
     // Constructor
-    Board() {
-        initializeBoard();
-    }
+    Board() { initializeBoard(); }
 
     void initializeBoard() {
         // First make every square EMPTY
@@ -89,34 +100,60 @@ public:
         board[7][7] = WHITE_ROOK;
     }
     // Fen system
- 
-    string generateFEN(bool whiteTurn, string castlingRights = "-", string enPassant = "-", int halfMove = 0, int fullMove = 1) {
+
+    string generateFEN(bool whiteTurn, string castlingRights = "-", string enPassant = "-",
+                       int halfMove = 0, int fullMove = 1) {
         string fen = "";
         for (int row = 0; row < 8; row++) {
             int emptyCount = 0;
-     for (int col = 0; col < 8; col++) {
-         Piece p = board[row][col];
-         if (p == EMPTY) {
-             emptyCount++;
-         } else {
-             if (emptyCount > 0) {
-                 fen += to_string(emptyCount);
-                 emptyCount = 0;
-             }
-                    switch(p) {
-                        case WHITE_PAWN: fen += 'P'; break;
-                        case WHITE_KNIGHT: fen += 'N'; break;
-                        case WHITE_BISHOP: fen += 'B'; break;
-                        case WHITE_ROOK: fen += 'R'; break;
-                        case WHITE_QUEEN: fen += 'Q'; break;
-                        case WHITE_KING: fen += 'K'; break;
-                        case BLACK_PAWN: fen += 'p'; break;
-                        case BLACK_KNIGHT: fen += 'n'; break;
-                        case BLACK_BISHOP: fen += 'b'; break;
-                        case BLACK_ROOK: fen += 'r'; break;
-                        case BLACK_QUEEN: fen += 'q'; break;
-                        case BLACK_KING: fen += 'k'; break;
-                        default: break;
+            for (int col = 0; col < 8; col++) {
+                Piece p = board[row][col];
+                if (p == EMPTY) {
+                    emptyCount++;
+                } else {
+                    if (emptyCount > 0) {
+                        fen += to_string(emptyCount);
+                        emptyCount = 0;
+                    }
+                    switch (p) {
+                        case WHITE_PAWN:
+                            fen += 'P';
+                            break;
+                        case WHITE_KNIGHT:
+                            fen += 'N';
+                            break;
+                        case WHITE_BISHOP:
+                            fen += 'B';
+                            break;
+                        case WHITE_ROOK:
+                            fen += 'R';
+                            break;
+                        case WHITE_QUEEN:
+                            fen += 'Q';
+                            break;
+                        case WHITE_KING:
+                            fen += 'K';
+                            break;
+                        case BLACK_PAWN:
+                            fen += 'p';
+                            break;
+                        case BLACK_KNIGHT:
+                            fen += 'n';
+                            break;
+                        case BLACK_BISHOP:
+                            fen += 'b';
+                            break;
+                        case BLACK_ROOK:
+                            fen += 'r';
+                            break;
+                        case BLACK_QUEEN:
+                            fen += 'q';
+                            break;
+                        case BLACK_KING:
+                            fen += 'k';
+                            break;
+                        default:
+                            break;
                     }
                 }
             }
@@ -126,23 +163,21 @@ public:
             if (row < 7) fen += "/";
         }
 
+        fen += (whiteTurn ? " w " : " b ");
+        fen += castlingRights + " ";
+        fen += enPassant + " ";
+        fen += to_string(halfMove) + " " + to_string(fullMove);
 
-     fen += (whiteTurn ? " w " : " b ");
-     fen += castlingRights + " ";
-     fen += enPassant + " ";
-     fen += to_string(halfMove) + " " + to_string(fullMove);
-
-    return fen;
+        return fen;
     }
 
-    // PRINT BOARD 
+    // PRINT BOARD
     void printBoard() {
         cout << endl;
         for (int row = 0; row < 8; row++) {
             cout << 8 - row << "  ";
             for (int col = 0; col < 8; col++) {
-                cout << left << setw(15)
-                     << pieceToName(board[row][col]);
+                cout << left << setw(15) << pieceToName(board[row][col]);
             }
             cout << endl << endl;
         }
@@ -152,7 +187,7 @@ public:
         }
         cout << endl;
     }
-    // CHECK DETECTION LOGIC 
+    // CHECK DETECTION LOGIC
     bool isKingInCheck(bool forWhite) {
         int kingRow = -1, kingCol = -1;
         Piece targetKing = forWhite ? WHITE_KING : BLACK_KING;
@@ -168,7 +203,7 @@ public:
             if (kingRow != -1) break;
         }
 
-        return isSquareAttacked(kingRow, kingCol, !forWhite); 
+        return isSquareAttacked(kingRow, kingCol, !forWhite);
     }
 
     bool isSquareAttacked(int row, int col, bool byWhite) {
@@ -198,7 +233,7 @@ public:
 
         int kRow[] = {-1, -1, -1, 0, 0, 1, 1, 1};
         int kCol[] = {-1, 0, 1, -1, 1, -1, 0, 1};
-        for(int i = 0; i < 8; i++) {
+        for (int i = 0; i < 8; i++) {
             int r = row + kRow[i];
             int c = col + kCol[i];
             if (r >= 0 && r < 8 && c >= 0 && c < 8) {
@@ -210,12 +245,12 @@ public:
 
         int straightRow[] = {-1, 1, 0, 0};
         int straightCol[] = {0, 0, -1, 1};
-        for(int i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             int r = row + straightRow[i];
             int c = col + straightCol[i];
-            while(r >= 0 && r < 8 && c >= 0 && c < 8) {
+            while (r >= 0 && r < 8 && c >= 0 && c < 8) {
                 Piece p = board[r][c];
-                if(p != EMPTY) {
+                if (p != EMPTY) {
                     if (byWhite && (p == WHITE_ROOK || p == WHITE_QUEEN)) return true;
                     if (!byWhite && (p == BLACK_ROOK || p == BLACK_QUEEN)) return true;
                     break;
@@ -227,15 +262,15 @@ public:
 
         int diagRow[] = {-1, -1, 1, 1};
         int diagCol[] = {-1, 1, -1, 1};
-        for(int i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             int r = row + diagRow[i];
             int c = col + diagCol[i];
-            while(r >= 0 && r < 8 && c >= 0 && c < 8) {
+            while (r >= 0 && r < 8 && c >= 0 && c < 8) {
                 Piece p = board[r][c];
-                if(p != EMPTY) {
+                if (p != EMPTY) {
                     if (byWhite && (p == WHITE_BISHOP || p == WHITE_QUEEN)) return true;
                     if (!byWhite && (p == BLACK_BISHOP || p == BLACK_QUEEN)) return true;
-                    break; 
+                    break;
                 }
                 r += diagRow[i];
                 c += diagCol[i];
@@ -247,17 +282,16 @@ public:
 };
 
 // File Lists
-#include "pawn_movement.cpp"
-#include "king_movement.cpp"
-#include "rook_movement.cpp"
-#include "knight_movement.cpp"
-#include "queen_movement.cpp"
 #include "bishop_movement.cpp"
+#include "king_movement.cpp"
+#include "knight_movement.cpp"
 #include "move_generation.cpp"
+#include "pawn_movement.cpp"
 #include "perft.cpp"
+#include "queen_movement.cpp"
+#include "rook_movement.cpp"
 
-int main(){
-
+int main() {
     Board chessBoard;
     chessBoard.printBoard();
 
@@ -265,115 +299,96 @@ int main(){
 
     bool whiteTurn = true;
 
-    while(true){
-
+    while (true) {
         vector<string> allMoves = generateAllLegalMoves(chessBoard, whiteTurn);
-        
+
         if (allMoves.size() == 0) {
             if (chessBoard.isKingInCheck(whiteTurn)) {
                 cout << "\nCHECKMATE! " << (!whiteTurn ? "White" : "Black") << " wins!" << endl;
             } else {
                 cout << "\nSTALEMATE! Game is a Draw." << endl;
             }
-            break; 
+            break;
         }
 
         cout << "\nEnter move or quit or perft: ";
         cin >> move;
 
-        if(move == "quit"){
+        if (move == "quit") {
             break;
         }
-        
-        if (move=="perft"){
+
+        if (move == "perft") {
             int depth;
-            cout<<"Enter Perft depth like 1-2-3-4 : "<<endl;
-            cin>>depth;
+            cout << "Enter Perft depth like 1-2-3-4 : " << endl;
+            cin >> depth;
             perftDivide(chessBoard, depth, whiteTurn);
             continue;
         }
 
-        if(move.length() != 4){
+        if (move.length() != 4) {
             cout << "Invalid Move" << endl;
             continue;
         }
         int fromCol = move[0] - 'a';
         int fromRow = '8' - move[1];
-        if(fromRow < 0 || fromRow >= 8 ||
-           fromCol < 0 || fromCol >= 8){
+        if (fromRow < 0 || fromRow >= 8 || fromCol < 0 || fromCol >= 8) {
             cout << "Invalid Move" << endl;
             continue;
         }
-
 
         Piece piece = chessBoard.board[fromRow][fromCol];
-        if(piece == EMPTY){
+        if (piece == EMPTY) {
             cout << "Invalid Move" << endl;
             continue;
         }
-        
-        if(whiteTurn){
-            if(piece != WHITE_PAWN &&
-               piece != WHITE_KNIGHT &&
-               piece != WHITE_BISHOP &&
-               piece != WHITE_ROOK &&
-               piece != WHITE_QUEEN &&
-               piece != WHITE_KING){
+
+        if (whiteTurn) {
+            if (piece != WHITE_PAWN && piece != WHITE_KNIGHT && piece != WHITE_BISHOP &&
+                piece != WHITE_ROOK && piece != WHITE_QUEEN && piece != WHITE_KING) {
                 cout << "Invalid Move-White turn" << endl;
                 continue;
             }
-        }
-        else{
-            if(piece != BLACK_PAWN &&
-               piece != BLACK_KNIGHT &&
-               piece != BLACK_BISHOP &&
-               piece != BLACK_ROOK &&
-               piece != BLACK_QUEEN &&
-               piece != BLACK_KING){
+        } else {
+            if (piece != BLACK_PAWN && piece != BLACK_KNIGHT && piece != BLACK_BISHOP &&
+                piece != BLACK_ROOK && piece != BLACK_QUEEN && piece != BLACK_KING) {
                 cout << "Invalid Move- Black turn" << endl;
                 continue;
             }
         }
 
-        // BACKUP BOARD 
+        // BACKUP BOARD
         Board backupBoard = chessBoard;
 
         bool validMove = false;
 
-        if(movePawn(chessBoard, move)){
+        if (movePawn(chessBoard, move)) {
             validMove = true;
-        }
-        else if(moveKing(chessBoard, move)){
+        } else if (moveKing(chessBoard, move)) {
             validMove = true;
-        }
-        else if(moveRook(chessBoard, move)){
+        } else if (moveRook(chessBoard, move)) {
             validMove = true;
-        }
-        else if(moveKnight(chessBoard, move)){
+        } else if (moveKnight(chessBoard, move)) {
             validMove = true;
-        }
-        else if(moveQueen(chessBoard, move)){
+        } else if (moveQueen(chessBoard, move)) {
             validMove = true;
-        }
-        else if(moveBishop(chessBoard, move)){
+        } else if (moveBishop(chessBoard, move)) {
             validMove = true;
         }
 
-        if(validMove){
+        if (validMove) {
             if (chessBoard.isKingInCheck(whiteTurn)) {
                 cout << "Invalid Move-King is in Check" << endl;
-                chessBoard = backupBoard; 
-            } 
-            else {
+                chessBoard = backupBoard;
+            } else {
                 chessBoard.printBoard();
                 whiteTurn = !whiteTurn;
-                // Fen printing is here 
+                // Fen printing is here
 
-              //  string currentFEN = chessBoard.generateFEN(whiteTurn);
-              //  cout << "FEN string : " << currentFEN << endl;
+                //  string currentFEN = chessBoard.generateFEN(whiteTurn);
+                //  cout << "FEN string : " << currentFEN << endl;
             }
-        }
-        else{
+        } else {
             cout << "Invalid Move" << endl;
         }
     }
