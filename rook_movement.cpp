@@ -6,7 +6,10 @@ using namespace std;
 bool moveRook(Board& board, string move) {
     if (move.length() != 4) return false;
 
-    int fromCol = move[0] - 'a';
+    if (move.length() <4 || move.length()>5)
+        return false;
+
+  int fromCol = move[0] - 'a';
     int fromRow = '8' - move[1];
 
     int toCol = move[2] - 'a';
@@ -47,6 +50,10 @@ bool moveRook(Board& board, string move) {
         board.board[toRow][toCol] = rook;
         board.board[fromRow][fromCol] = EMPTY;
 
+        // Castlingg code 
+        if (fromRow == 7 && fromCol == 0) board.whiteCastleQ = false;
+        if (fromRow == 7 && fromCol == 7) board.whiteCastleK = false;
+
         return true;
     }
     if (rook == BLACK_ROOK) {
@@ -54,6 +61,10 @@ bool moveRook(Board& board, string move) {
 
         board.board[toRow][toCol] = rook;
         board.board[fromRow][fromCol] = EMPTY;
+
+        //Casteling code
+        if (fromRow == 0 && fromCol == 0) board.blackCastleQ = false;
+        if (fromRow == 0 && fromCol == 7) board.blackCastleK = false;
 
         return true;
     }

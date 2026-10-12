@@ -56,7 +56,10 @@ Piece promotePawn(Piece pawn) {
 }
 
 bool movePawn(Board& board, string move) {
-    if (move.length() != 4) return false;
+
+    if (move.length() < 4 || move.length()>5)
+        return false;
+
 
     int fromCol = move[0] - 'a';
     int fromRow = '8' - move[1];
@@ -79,9 +82,17 @@ bool movePawn(Board& board, string move) {
             board.board[toRow][toCol] = pawn;
             board.board[fromRow][fromCol] = EMPTY;
 
-            if (toRow == 0) {
-                board.board[toRow][toCol] = promotePawn(pawn);
-            }
+           if (toRow == 0) {
+    if (move.length() == 5) {
+        char p = move[4];
+        if (p == 'q') board.board[toRow][toCol] = WHITE_QUEEN;
+        else if (p == 'r') board.board[toRow][toCol] = WHITE_ROOK;
+        else if (p == 'b') board.board[toRow][toCol] = WHITE_BISHOP;
+        else if (p == 'n') board.board[toRow][toCol] = WHITE_KNIGHT;
+    } else {
+        board.board[toRow][toCol] = promotePawn(pawn);
+    }
+  }
 
             return true;
         }
@@ -91,6 +102,9 @@ bool movePawn(Board& board, string move) {
             board.board[toRow][toCol] = pawn;
             board.board[fromRow][fromCol] = EMPTY;
 
+            board.enPassantTargetRow = fromRow - 1; 
+            board.enPassantTargetCol = fromCol;
+
             return true;
         }
 
@@ -98,13 +112,38 @@ bool movePawn(Board& board, string move) {
             isBlackPiece(board.board[toRow][toCol])) {
             board.board[toRow][toCol] = pawn;
             board.board[fromRow][fromCol] = EMPTY;
-            if (toRow == 0) {
-                board.board[toRow][toCol] = promotePawn(pawn);
-            }
+
+
+        if (toRow == 0) {
+        if (move.length() == 5) {
+        char p = move[4];
+        if (p == 'q') board.board[toRow][toCol] = WHITE_QUEEN;
+        else if (p == 'r') board.board[toRow][toCol] = WHITE_ROOK;
+        else if (p == 'b') board.board[toRow][toCol] = WHITE_BISHOP;
+        else if (p == 'n') board.board[toRow][toCol] = WHITE_KNIGHT;
+    } else {
+        board.board[toRow][toCol] = promotePawn(pawn);
+    }
+}
 
             return true;
         }
+        // WHITE EN PASSANT
+    if ((toCol == fromCol - 1 || toCol == fromCol + 1) &&
+    toRow == fromRow - 1 &&
+    board.board[toRow][toCol] == EMPTY &&
+    toRow == board.enPassantTargetRow &&
+    toCol == board.enPassantTargetCol &&
+    board.board[fromRow][toCol] == BLACK_PAWN) {
+
+    board.board[toRow][toCol] = WHITE_PAWN;
+    board.board[fromRow][fromCol] = EMPTY;
+    board.board[fromRow][toCol] = EMPTY;
+
+    return true;
+       }
     }
+    
 
     // BLACK PAWN
 
@@ -112,9 +151,17 @@ bool movePawn(Board& board, string move) {
         if (toCol == fromCol && toRow == fromRow + 1 && board.board[toRow][toCol] == EMPTY) {
             board.board[toRow][toCol] = pawn;
             board.board[fromRow][fromCol] = EMPTY;
-            if (toRow == 7) {
-                board.board[toRow][toCol] = promotePawn(pawn);
-            }
+         if (toRow == 7) {
+        if (move.length() == 5) {
+        char p = move[4];
+        if (p == 'q') board.board[toRow][toCol] = BLACK_QUEEN;
+        else if (p == 'r') board.board[toRow][toCol] = BLACK_ROOK;
+        else if (p == 'b') board.board[toRow][toCol] = BLACK_BISHOP;
+        else if (p == 'n') board.board[toRow][toCol] = BLACK_KNIGHT;
+    } else {
+        board.board[toRow][toCol] = promotePawn(pawn);
+    }
+  }
 
             return true;
         }
@@ -124,6 +171,9 @@ bool movePawn(Board& board, string move) {
             board.board[toRow][toCol] = pawn;
             board.board[fromRow][fromCol] = EMPTY;
 
+             board.enPassantTargetRow = fromRow + 1; 
+             board.enPassantTargetCol = fromCol;
+
             return true;
         }
 
@@ -131,12 +181,37 @@ bool movePawn(Board& board, string move) {
             isWhitePiece(board.board[toRow][toCol])) {
             board.board[toRow][toCol] = pawn;
             board.board[fromRow][fromCol] = EMPTY;
-            if (toRow == 7) {
-                board.board[toRow][toCol] = promotePawn(pawn);
-            }
+
+
+         if (toRow == 7) {
+        if (move.length() == 5) {
+        char p = move[4];
+        if (p == 'q') board.board[toRow][toCol] = BLACK_QUEEN;
+        else if (p == 'r') board.board[toRow][toCol] = BLACK_ROOK;
+        else if (p == 'b') board.board[toRow][toCol] = BLACK_BISHOP;
+        else if (p == 'n') board.board[toRow][toCol] = BLACK_KNIGHT;
+    } else {
+        board.board[toRow][toCol] = promotePawn(pawn);
+    }
+}
 
             return true;
         }
+    // BLACK EN PASSANT
+    if ((toCol == fromCol - 1 || toCol == fromCol + 1) &&
+    toRow == fromRow + 1 &&
+    board.board[toRow][toCol] == EMPTY &&
+    toRow == board.enPassantTargetRow &&
+    toCol == board.enPassantTargetCol &&
+    board.board[fromRow][toCol] == WHITE_PAWN) {
+
+    board.board[toRow][toCol] = BLACK_PAWN;
+    board.board[fromRow][fromCol] = EMPTY;
+    board.board[fromRow][toCol] = EMPTY;
+
+    return true;
+      }
+
     }
 
     return false;
