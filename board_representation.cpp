@@ -60,6 +60,12 @@ string pieceToName(Piece piece) {
 class Board {
    public:
     Piece board[8][8];
+    int enPassantTargetRow = -1;
+    int enPassantTargetCol = -1;
+    bool whiteCastleK; 
+    bool whiteCastleQ; 
+    bool blackCastleK; 
+    bool blackCastleQ;
 
     // Constructor
     Board() { initializeBoard(); }
@@ -98,6 +104,12 @@ class Board {
         board[7][5] = WHITE_BISHOP;
         board[7][6] = WHITE_KNIGHT;
         board[7][7] = WHITE_ROOK;
+
+        // Setting it true 
+        whiteCastleK = true;
+        whiteCastleQ = true;
+        blackCastleK = true;
+        blackCastleQ = true;
     }
     // Fen system
 
@@ -279,19 +291,69 @@ class Board {
 
         return false;
     }
+
+void loadFromFEN(string fen) {
+        for (int r = 0; r < 8; r++) {
+            for (int c = 0; c < 8; c++) board[r][c] = EMPTY;
+        }
+        
+        whiteCastleK = false; whiteCastleQ = false;
+        blackCastleK = false; blackCastleQ = false;
+
+        int row = 0, col = 0;
+        int i = 0; 
+
+        while (i < fen.length() && fen[i] != ' ') {
+            char symbol = fen[i];
+            if (symbol == '/') {
+                row++; col = 0;
+            } else if (isdigit(symbol)) {
+                col += (symbol - '0');
+            } else {
+                switch (symbol) {
+                    case 'P': board[row][col] = WHITE_PAWN; break;
+                    case 'N': board[row][col] = WHITE_KNIGHT; break;
+                    case 'B': board[row][col] = WHITE_BISHOP; break;
+                    case 'R': board[row][col] = WHITE_ROOK; break;
+                    case 'Q': board[row][col] = WHITE_QUEEN; break;
+                    case 'K': board[row][col] = WHITE_KING; break;
+                    case 'p': board[row][col] = BLACK_PAWN; break;
+                    case 'n': board[row][col] = BLACK_KNIGHT; break;
+                    case 'b': board[row][col] = BLACK_BISHOP; break;
+                    case 'r': board[row][col] = BLACK_ROOK; break;
+                    case 'q': board[row][col] = BLACK_QUEEN; break;
+                    case 'k': board[row][col] = BLACK_KING; break;
+                }
+                col++;
+            }
+            i++;
+        }
+        i++; 
+        while (i < fen.length() && fen[i] != ' ') i++; 
+        i++; 
+
+        while (i < fen.length() && fen[i] != ' ') {
+            if (fen[i] == 'K') whiteCastleK = true;
+            if (fen[i] == 'Q') whiteCastleQ = true;
+            if (fen[i] == 'k') blackCastleK = true;
+            if (fen[i] == 'q') blackCastleQ = true;
+            i++;
+        }
+    }
 };
 
 // File Lists
-#include "bishop_movement.cpp"
-#include "king_movement.cpp"
-#include "knight_movement.cpp"
-#include "move_generation.cpp"
 #include "pawn_movement.cpp"
-#include "perft.cpp"
-#include "queen_movement.cpp"
 #include "rook_movement.cpp"
+#include "knight_movement.cpp"
+#include "bishop_movement.cpp"
+#include "queen_movement.cpp"
+#include "king_movement.cpp"
+#include "move_generation.cpp"
+#include "perft.cpp"
 
-int main() {
+int game_main(){
+
     Board chessBoard;
     chessBoard.printBoard();
 
@@ -383,10 +445,6 @@ int main() {
             } else {
                 chessBoard.printBoard();
                 whiteTurn = !whiteTurn;
-                // Fen printing is here
-
-                //  string currentFEN = chessBoard.generateFEN(whiteTurn);
-                //  cout << "FEN string : " << currentFEN << endl;
             }
         } else {
             cout << "Invalid Move" << endl;

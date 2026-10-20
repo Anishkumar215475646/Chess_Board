@@ -42,6 +42,11 @@ vector<string> generateAllLegalMoves(Board& originalBoard, bool whiteTurn) {
                     }
 
                     if (pseudoLegal) {
+                        if (toRow == 0 && toCol == 0) tempBoard.blackCastleQ = false;
+                        if (toRow == 0 && toCol == 7) tempBoard.blackCastleK = false;
+                        if (toRow == 7 && toCol == 0) tempBoard.whiteCastleQ = false;
+                        if (toRow == 7 && toCol == 7) tempBoard.whiteCastleK = false;
+
                         if (!tempBoard.isKingInCheck(whiteTurn)) {
                             legalMoves.push_back(moveStr);
                         }
