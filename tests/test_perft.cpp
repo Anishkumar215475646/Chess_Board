@@ -10,7 +10,6 @@ TEST(PerftTest, StandardStartPosition) {
     EXPECT_EQ(perft(board, 2, whiteTurn), 400);
     EXPECT_EQ(perft(board, 3, whiteTurn), 8902);
 }
-
 // (Complex Engine Test) -- kiwipete
 TEST(PerftTest, kiwipetefen) {
     Board board;

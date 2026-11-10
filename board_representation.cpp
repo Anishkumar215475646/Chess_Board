@@ -349,10 +349,12 @@ void loadFromFEN(string fen) {
 #include "bishop_movement.cpp"
 #include "queen_movement.cpp"
 #include "king_movement.cpp"
+#include "utils.cpp"
 #include "move_generation.cpp"
 #include "perft.cpp"
+#include "engine.cpp"
 
-int game_main(){
+int main(){
 
     Board chessBoard;
     chessBoard.printBoard();
@@ -372,6 +374,9 @@ int game_main(){
             }
             break;
         }
+
+        int depth=3;
+        suggestBestMoves(chessBoard,depth,whiteTurn);
 
         cout << "\nEnter move or quit or perft: ";
         cin >> move;
