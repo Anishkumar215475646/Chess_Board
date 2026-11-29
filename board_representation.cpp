@@ -528,7 +528,7 @@ class Board {
 #include "perft.cpp"
 #include "engine.cpp"
 
-int main() {
+int game_main() {
     Board chessBoard;
 
     // BITBOARD REPRESENTATION & PRINT TEST
