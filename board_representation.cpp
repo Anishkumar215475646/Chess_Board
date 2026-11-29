@@ -1,7 +1,13 @@
+#include <cctype>
+#include <cstdint>
 #include <iomanip>
 #include <iostream>
 #include <string>
 #include <vector>
+
+#ifdef _MSC_VER
+#include <intrin.h>
+#endif
 
 using namespace std;
 
@@ -57,15 +63,148 @@ string pieceToName(Piece piece) {
     return "Unknown";
 }
 
+char pieceToChar(Piece piece) {
+    switch (piece) {
+        case WHITE_PAWN:
+            return 'P';
+        case WHITE_KNIGHT:
+            return 'N';
+        case WHITE_BISHOP:
+            return 'B';
+        case WHITE_ROOK:
+            return 'R';
+        case WHITE_QUEEN:
+            return 'Q';
+        case WHITE_KING:
+            return 'K';
+        case BLACK_PAWN:
+            return 'p';
+        case BLACK_KNIGHT:
+            return 'n';
+        case BLACK_BISHOP:
+            return 'b';
+        case BLACK_ROOK:
+            return 'r';
+        case BLACK_QUEEN:
+            return 'q';
+        case BLACK_KING:
+            return 'k';
+        default:
+            return '.';
+    }
+}
+
 class Board {
    public:
+    // Array Representation
     Piece board[8][8];
+
+    //  Bitboard Representation 
+    uint64_t bitboards[13];   
+    uint64_t occupancies[3];  
+
     int enPassantTargetRow = -1;
     int enPassantTargetCol = -1;
-    bool whiteCastleK; 
-    bool whiteCastleQ; 
-    bool blackCastleK; 
+    bool whiteCastleK;
+    bool whiteCastleQ;
+    bool blackCastleK;
     bool blackCastleQ;
+
+    // --- BITBOARD HELPER FUNCTIONS ---
+    static inline int toSq(int row, int col) { return row * 8 + col; }
+    static inline int getRow(int sq) { return sq / 8; }
+    static inline int getCol(int sq) { return sq % 8; }
+
+    static inline void setBit(uint64_t& bb, int sq) { bb |= (1ULL << sq); }
+    static inline void clearBit(uint64_t& bb, int sq) { bb &= ~(1ULL << sq); }
+    static inline bool getBit(uint64_t bb, int sq) { return (bb & (1ULL << sq)) != 0; }
+
+    static inline int getLSB(uint64_t bb) {
+#if defined(_MSC_VER)
+        unsigned long index;
+        _BitScanForward64(&index, bb);
+        return static_cast<int>(index);
+#else
+        return __builtin_ctzll(bb);
+#endif
+    }
+
+    // SYNC FUNCTIONS 
+    void syncArrayToBitboard() {
+        for (int i = 0; i < 13; i++) bitboards[i] = 0ULL;
+        occupancies[0] = 0ULL;
+        occupancies[1] = 0ULL;
+        occupancies[2] = 0ULL;
+
+        for (int r = 0; r < 8; r++) {
+            for (int c = 0; c < 8; c++) {
+                Piece p = board[r][c];
+                if (p != EMPTY) {
+                    int sq = toSq(r, c);
+                    setBit(bitboards[p], sq);
+
+                    if (p >= WHITE_PAWN && p <= WHITE_KING) {
+                        setBit(occupancies[0], sq);
+                    } else {
+                        setBit(occupancies[1], sq);
+                    }
+                }
+            }
+        }
+        occupancies[2] = occupancies[0] | occupancies[1];
+    }
+
+    void syncBitboardToArray() {
+        for (int r = 0; r < 8; r++) {
+            for (int c = 0; c < 8; c++) {
+                board[r][c] = EMPTY;
+            }
+        }
+
+        for (int p = WHITE_PAWN; p <= BLACK_KING; p++) {
+            uint64_t bb = bitboards[p];
+            while (bb) {
+                int sq = getLSB(bb);
+                board[getRow(sq)][getCol(sq)] = static_cast<Piece>(p);
+                bb &= (bb - 1);
+            }
+        }
+    }
+
+    //BITBOARD PRINT FUNCTIONS
+    void printBitboard(uint64_t bb, const string& title = "Bitboard") {
+        cout << "\n" << title << endl;
+        for (int r = 0; r < 8; r++) {
+            cout << (8 - r) << "  ";
+            for (int c = 0; c < 8; c++) {
+                int sq = toSq(r, c);
+                cout << (getBit(bb, sq) ? "1 " : ". ");
+            }
+            cout << endl;
+        }
+        cout << "   a b c d e f g h" << endl;
+        cout << "Raw uint64_t: " << bb << "ULL (Hex: 0x" << hex << bb << dec << ")\n";
+    }
+
+    void printBoardFromBitboard() {
+        cout << "\nFull Board" << endl;
+        for (int r = 0; r < 8; r++) {
+            cout << (8 - r) << "  ";
+            for (int c = 0; c < 8; c++) {
+                int sq = toSq(r, c);
+                char symbol = '.';
+                for (int p = WHITE_PAWN; p <= BLACK_KING; p++) {
+                    if (getBit(bitboards[p], sq)) {
+                        symbol = pieceToChar(static_cast<Piece>(p));
+                        break;
+                    }
+                }
+                cout << symbol << " ";
+            }
+            cout << endl;
+        }
+        cout << "   a b c d e f g h\n" << endl;
+    }
 
     // Constructor
     Board() { initializeBoard(); }
@@ -92,6 +231,7 @@ class Board {
             board[1][col] = BLACK_PAWN;
         }
 
+        // White Pawns
         for (int col = 0; col < 8; col++) {
             board[6][col] = WHITE_PAWN;
         }
@@ -105,14 +245,17 @@ class Board {
         board[7][6] = WHITE_KNIGHT;
         board[7][7] = WHITE_ROOK;
 
-        // Setting it true 
+        // Setting castling rights true
         whiteCastleK = true;
         whiteCastleQ = true;
         blackCastleK = true;
         blackCastleQ = true;
-    }
-    // Fen system
 
+        // Sync bitboards with initial array
+        syncArrayToBitboard();
+    }
+
+    // FEN system
     string generateFEN(bool whiteTurn, string castlingRights = "-", string enPassant = "-",
                        int halfMove = 0, int fullMove = 1) {
         string fen = "";
@@ -199,6 +342,7 @@ class Board {
         }
         cout << endl;
     }
+
     // CHECK DETECTION LOGIC
     bool isKingInCheck(bool forWhite) {
         int kingRow = -1, kingCol = -1;
@@ -292,45 +436,72 @@ class Board {
         return false;
     }
 
-void loadFromFEN(string fen) {
+    void loadFromFEN(string fen) {
         for (int r = 0; r < 8; r++) {
             for (int c = 0; c < 8; c++) board[r][c] = EMPTY;
         }
-        
-        whiteCastleK = false; whiteCastleQ = false;
-        blackCastleK = false; blackCastleQ = false;
+
+        whiteCastleK = false;
+        whiteCastleQ = false;
+        blackCastleK = false;
+        blackCastleQ = false;
 
         int row = 0, col = 0;
-        int i = 0; 
+        size_t i = 0;
 
         while (i < fen.length() && fen[i] != ' ') {
             char symbol = fen[i];
             if (symbol == '/') {
-                row++; col = 0;
+                row++;
+                col = 0;
             } else if (isdigit(symbol)) {
                 col += (symbol - '0');
             } else {
                 switch (symbol) {
-                    case 'P': board[row][col] = WHITE_PAWN; break;
-                    case 'N': board[row][col] = WHITE_KNIGHT; break;
-                    case 'B': board[row][col] = WHITE_BISHOP; break;
-                    case 'R': board[row][col] = WHITE_ROOK; break;
-                    case 'Q': board[row][col] = WHITE_QUEEN; break;
-                    case 'K': board[row][col] = WHITE_KING; break;
-                    case 'p': board[row][col] = BLACK_PAWN; break;
-                    case 'n': board[row][col] = BLACK_KNIGHT; break;
-                    case 'b': board[row][col] = BLACK_BISHOP; break;
-                    case 'r': board[row][col] = BLACK_ROOK; break;
-                    case 'q': board[row][col] = BLACK_QUEEN; break;
-                    case 'k': board[row][col] = BLACK_KING; break;
+                    case 'P':
+                        board[row][col] = WHITE_PAWN;
+                        break;
+                    case 'N':
+                        board[row][col] = WHITE_KNIGHT;
+                        break;
+                    case 'B':
+                        board[row][col] = WHITE_BISHOP;
+                        break;
+                    case 'R':
+                        board[row][col] = WHITE_ROOK;
+                        break;
+                    case 'Q':
+                        board[row][col] = WHITE_QUEEN;
+                        break;
+                    case 'K':
+                        board[row][col] = WHITE_KING;
+                        break;
+                    case 'p':
+                        board[row][col] = BLACK_PAWN;
+                        break;
+                    case 'n':
+                        board[row][col] = BLACK_KNIGHT;
+                        break;
+                    case 'b':
+                        board[row][col] = BLACK_BISHOP;
+                        break;
+                    case 'r':
+                        board[row][col] = BLACK_ROOK;
+                        break;
+                    case 'q':
+                        board[row][col] = BLACK_QUEEN;
+                        break;
+                    case 'k':
+                        board[row][col] = BLACK_KING;
+                        break;
                 }
                 col++;
             }
             i++;
         }
-        i++; 
-        while (i < fen.length() && fen[i] != ' ') i++; 
-        i++; 
+        i++;
+        while (i < fen.length() && fen[i] != ' ') i++;
+        i++;
 
         while (i < fen.length() && fen[i] != ' ') {
             if (fen[i] == 'K') whiteCastleK = true;
@@ -339,6 +510,9 @@ void loadFromFEN(string fen) {
             if (fen[i] == 'q') blackCastleQ = true;
             i++;
         }
+
+        // Sync bitboards after FEN load
+        syncArrayToBitboard();
     }
 };
 
@@ -354,13 +528,20 @@ void loadFromFEN(string fen) {
 #include "perft.cpp"
 #include "engine.cpp"
 
-int main(){
-
+int main() {
     Board chessBoard;
+
+    // BITBOARD REPRESENTATION & PRINT TEST
+    chessBoard.printBitboard(chessBoard.bitboards[WHITE_PAWN], "White Pawns Bitboard");
+    chessBoard.printBitboard(chessBoard.bitboards[BLACK_KNIGHT], "Black Knights Bitboard");
+    chessBoard.printBitboard(chessBoard.occupancies[0], "White Occupancy");
+    chessBoard.printBitboard(chessBoard.occupancies[2], "All Pieces Occupancy");
+    chessBoard.printBoardFromBitboard();
+
+    // Purana array board print
     chessBoard.printBoard();
 
     string move;
-
     bool whiteTurn = true;
 
     while (true) {
@@ -375,14 +556,20 @@ int main(){
             break;
         }
 
-        int depth=3;
-        suggestBestMoves(chessBoard,depth,whiteTurn);
+        int depth = 3;
+        suggestBestMoves(chessBoard, depth, whiteTurn);
 
-        cout << "\nEnter move or quit or perft: ";
+        cout << "\nEnter move (e.g. e2e4), 'bb' to print bitboards, 'perft', or 'quit': ";
         cin >> move;
 
         if (move == "quit") {
             break;
+        }
+
+        if (move == "bb") {
+            chessBoard.printBoardFromBitboard();
+            chessBoard.printBitboard(chessBoard.occupancies[2], "Current All Pieces Occupancy");
+            continue;
         }
 
         if (move == "perft") {
@@ -448,6 +635,8 @@ int main(){
                 cout << "Invalid Move-King is in Check" << endl;
                 chessBoard = backupBoard;
             } else {
+                // Move valid hone par bitboards ko bhi live sync rakho
+                chessBoard.syncArrayToBitboard();
                 chessBoard.printBoard();
                 whiteTurn = !whiteTurn;
             }
